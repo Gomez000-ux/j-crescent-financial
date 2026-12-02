@@ -1,0 +1,32 @@
+
+@import "tailwindcss";
+
+/* J. Crescent Brand Colors */
+@theme {
+  --color-espresso: #35190D;
+  --color-coffee: #542B18;
+  --color-caramel: #9A6036;
+  --color-beige: #EBD6B1;
+  --color-cream: #FFF3DC;
+  --color-ivory: #FFFAF0;
+
+  --font-sans: "DM Sans", sans-serif;
+}
+
+/* Enable manual dark mode */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Global Styles */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: "DM Sans", sans-serif;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
