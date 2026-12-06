@@ -4,9 +4,8 @@ import {
   Search,
   Filter,
   ArrowDownLeft,
-  ArrowUpRight,
   ShoppingBag,
-  Wallet,
+  Package,
   CalendarDays,
   X,
   ArrowUpDown,
@@ -160,6 +159,7 @@ function Transactions() {
         const inventoryRecords = (financialData.inventoryMovements ?? []).map((item) => ({
           id: `stock-${item.id}`,
           recordType: item.type,
+          changeAmount: Number(item.change_amount),
           reference: item.ingredient_name,
           description: `${item.change_amount} ${item.ingredient_unit || ""} · ${item.note || "Inventory movement"}`,
           category: movementLabels[item.type] || item.type,
@@ -287,7 +287,10 @@ function Transactions() {
   // Calculate recorded inventory estimates
   const estimatedValue = (type) => {
     if (inventoryError) return null;
-    const records = filteredTransactions.filter((item) => item.recordType === type);
+    const records = filteredTransactions.filter((item) =>
+      item.recordType === type &&
+      (type === "stock_in" ? item.changeAmount > 0 : item.changeAmount < 0)
+    );
     if (records.some((item) => item.amount == null || !Number.isFinite(item.amount))) return null;
     return records.reduce((sum, item) => sum + item.amount, 0);
   };
@@ -424,8 +427,7 @@ function Transactions() {
       )}
 
       {/* Summary cards */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryCard
           title="Total Income"
           amount={displayCurrency(totalIncome)}
@@ -433,23 +435,27 @@ function Transactions() {
           description="Filtered completed and paid orders"
           positive
         />
-
         <SummaryCard
-          title="Total Expenses"
-          amount="N/A"
-          icon={<ArrowUpRight size={21} />}
-          description="Expense records unavailable"
+          title="Estimated Inventory Purchases"
+          amount={displayCurrency(estimatedValue("stock_in"))}
+          icon={<ShoppingBag size={21} />}
+          description="Recorded stock-in at current unit costs"
           positive={false}
         />
-
         <SummaryCard
-          title="Net Total"
-          amount="N/A"
-          icon={<Wallet size={21} />}
-          description="Requires verified expense records"
+          title="Estimated Inventory Usage"
+          amount={displayCurrency(estimatedValue("usage"))}
+          icon={<Package size={21} />}
+          description="Recorded ingredient consumption"
           positive={null}
         />
-
+        <SummaryCard
+          title="Estimated Spoilage Losses"
+          amount={displayCurrency(estimatedValue("spoilage"))}
+          icon={<AlertCircle size={21} />}
+          description="Recorded inventory losses"
+          positive={null}
+        />
       </div>
 
       {/* Additional sales information */}
@@ -485,13 +491,6 @@ function Transactions() {
           </h3>
         </div>
 
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-3">
-        {[["stock_in", "Estimated Incoming Stock"], ["usage", "Estimated Ingredient Usage"], ["spoilage", "Estimated Spoilage"]].map(([type, label]) => (
-          <SummaryCard key={type} title={label} amount={displayCurrency(estimatedValue(type))}
-            icon={<ShoppingBag size={21} />} description="Filtered records at current ingredient prices" positive={null} />
-        ))}
       </div>
 
       {/* Filters */}
@@ -924,31 +923,6 @@ function Transactions() {
         </div>
 
       </section>
-
-      {/* Financial data notice */}
-      <div className="flex items-start gap-3 rounded-xl border border-beige/60 bg-cream/40 p-4 dark:border-coffee dark:bg-coffee/20">
-
-        <AlertCircle
-          size={18}
-          className="shrink-0 text-caramel"
-        />
-
-        <div className="text-xs leading-relaxed text-coffee/60 dark:text-cream/60">
-
-          <p className="font-semibold">
-            Financial Record Information
-          </p>
-
-          <p className="mt-1">
-            Sales are retrieved from completed and paid
-            POS orders. Dates are based on order creation
-            time in the Philippine timezone.
-            Inventory dates use stock movement creation time. Inventory amounts are estimates at current ingredient prices, not cash payments. Transfers and adjustments are not expenses. Zero means no matching recorded value, not proof of no purchases. Actual expenses and net totals remain unavailable.
-          </p>
-
-        </div>
-
-      </div>
 
       {/* Footer */}
       <footer className="pb-3 text-center text-xs text-stone-400">

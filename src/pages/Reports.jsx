@@ -478,33 +478,33 @@ function Reports() {
         />
 
         <SummaryCard
-          title="Total Expenses"
-          amount="N/A"
-          description="Expense records unavailable"
+          title="Estimated Inventory Purchases"
+          amount={displayCurrency(summary.estimatedInventoryPurchases)}
+          description="Recorded stock-in at current unit costs"
           icon={<TrendingDown size={21} />}
           color="red"
         />
 
         <SummaryCard
-          title="Net Profit"
-          amount="N/A"
-          description="Requires verified expenses"
+          title="Estimated Inventory Usage"
+          amount={displayCurrency(summary.estimatedIngredientUsage)}
+          description="Recorded ingredient consumption"
           icon={<Wallet size={21} />}
           color="caramel"
         />
 
         <SummaryCard
-          title="Profit Margin"
-          amount="N/A"
-          description="Requires verified profit"
+          title="Estimated Gross Profit"
+          amount={displayCurrency(summary.grossProfit)}
+          description="Requires complete paid-order costs"
           icon={<BarChart3 size={21} />}
           color="blue"
         />
 
       </div>
 
-      {/* Additional sales metrics */}
-      <div className="grid gap-4 sm:grid-cols-3">
+      {/* Additional financial metrics */}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
 
         <SummaryCard
           title="Paid Orders"
@@ -534,13 +534,10 @@ function Reports() {
           color="green"
         />
 
+        <SummaryCard title="Estimated Spoilage Losses" amount={displayCurrency(summary.estimatedSpoilageLoss)} description="Recorded inventory losses at current costs" icon={<TrendingDown size={21} />} color="red" />
+
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <SummaryCard title="Estimated Incoming Stock" amount={displayCurrency(summary.estimatedInventoryPurchases)} description="Based on current ingredient prices" icon={<CircleDollarSign size={21} />} color="blue" />
-        <SummaryCard title="Estimated Usage" amount={displayCurrency(summary.estimatedIngredientUsage)} description="Based on current ingredient prices" icon={<CircleDollarSign size={21} />} color="caramel" />
-        <SummaryCard title="Estimated Spoilage" amount={displayCurrency(summary.estimatedSpoilageLoss)} description="Based on current ingredient prices" icon={<CircleDollarSign size={21} />} color="red" />
-      </div>
 
       {/* Annual chart */}
       <section className={`${panelClass} p-5 sm:p-6`}>
@@ -675,9 +672,9 @@ function Reports() {
                   maxBarSize={55}
                 />
 
-                <Bar dataKey="estimatedInventoryPurchases" name="Estimated Incoming Stock" fill="#3b82f6" radius={[5, 5, 0, 0]} maxBarSize={35} />
-                <Bar dataKey="estimatedIngredientUsage" name="Estimated Usage" fill="#f59e0b" radius={[5, 5, 0, 0]} maxBarSize={35} />
-                <Bar dataKey="estimatedSpoilageLoss" name="Estimated Spoilage" fill="#ef4444" radius={[5, 5, 0, 0]} maxBarSize={35} />
+                <Bar dataKey="estimatedInventoryPurchases" name="Estimated Inventory Purchases" fill="#3b82f6" radius={[5, 5, 0, 0]} maxBarSize={35} />
+                <Bar dataKey="estimatedIngredientUsage" name="Estimated Inventory Usage" fill="#f59e0b" radius={[5, 5, 0, 0]} maxBarSize={35} />
+                <Bar dataKey="estimatedSpoilageLoss" name="Estimated Spoilage Losses" fill="#ef4444" radius={[5, 5, 0, 0]} maxBarSize={35} />
               </BarChart>
 
             </ResponsiveContainer>
@@ -725,7 +722,7 @@ function Reports() {
 
         <div className="overflow-x-auto">
 
-          <table className="w-full min-w-[1050px] text-left text-sm">
+          <table className="w-full min-w-[850px] text-left text-sm">
 
             <thead className="bg-cream/60 text-xs uppercase tracking-wider text-coffee/60 dark:bg-espresso/50 dark:text-cream/60">
 
@@ -742,16 +739,9 @@ function Reports() {
                   Revenue
                 </th>
 
-                <th className="px-5 py-4 text-right font-semibold">Estimated Incoming Stock</th>
-                <th className="px-5 py-4 text-right font-semibold">Estimated Usage</th>
-                <th className="px-5 py-4 text-right font-semibold">Estimated Spoilage</th>
-                <th className="px-5 py-4 text-right font-semibold">
-                  Actual Expenses
-                </th>
-
-                <th className="px-5 py-4 text-right font-semibold">
-                  Net Profit
-                </th>
+                <th className="px-5 py-4 text-right font-semibold">Estimated Inventory Purchases</th>
+                <th className="px-5 py-4 text-right font-semibold">Estimated Inventory Usage</th>
+                <th className="px-5 py-4 text-right font-semibold">Estimated Spoilage Losses</th>
               </tr>
 
             </thead>
@@ -784,13 +774,6 @@ function Reports() {
                   <td className="px-5 py-4 text-right">{displayCurrency(item.estimatedInventoryPurchases)}</td>
                   <td className="px-5 py-4 text-right">{displayCurrency(item.estimatedIngredientUsage)}</td>
                   <td className="px-5 py-4 text-right">{displayCurrency(item.estimatedSpoilageLoss)}</td>
-                  <td className="px-5 py-4 text-right text-stone-400">
-                    N/A
-                  </td>
-
-                  <td className="px-5 py-4 text-right text-stone-400">
-                    N/A
-                  </td>
 
                 </tr>
 
@@ -823,13 +806,6 @@ function Reports() {
                 <td className="px-5 py-4 text-right font-bold">{displayCurrency(annualSummary.estimatedInventoryPurchases)}</td>
                 <td className="px-5 py-4 text-right font-bold">{displayCurrency(annualSummary.estimatedIngredientUsage)}</td>
                 <td className="px-5 py-4 text-right font-bold">{displayCurrency(annualSummary.estimatedSpoilageLoss)}</td>
-                <td className="px-5 py-4 text-right text-stone-400">
-                  N/A
-                </td>
-
-                <td className="px-5 py-4 text-right text-stone-400">
-                  N/A
-                </td>
 
               </tr>
 
@@ -984,28 +960,9 @@ function Reports() {
                       )}
                     />
 
-                    <BranchMetric label="Estimated Incoming Stock" amount={displayCurrency(branch.estimatedInventoryPurchases)} />
-                    <BranchMetric label="Estimated Usage" amount={displayCurrency(branch.estimatedIngredientUsage)} />
-                    <BranchMetric label="Estimated Spoilage" amount={displayCurrency(branch.estimatedSpoilageLoss)} />
-                    <BranchMetric
-                      label="Actual Expenses"
-                      amount="N/A"
-                    />
-
-                    <div className="border-t border-beige/70 pt-4 dark:border-coffee">
-
-                      <BranchMetric
-                        label="Net Profit"
-                        amount="N/A"
-                        strong
-                      />
-
-                    </div>
-
-                    <BranchMetric
-                      label="Profit Margin"
-                      amount="N/A"
-                    />
+                    <BranchMetric label="Estimated Inventory Purchases" amount={displayCurrency(branch.estimatedInventoryPurchases)} />
+                    <BranchMetric label="Estimated Inventory Usage" amount={displayCurrency(branch.estimatedIngredientUsage)} />
+                    <BranchMetric label="Estimated Spoilage Losses" amount={displayCurrency(branch.estimatedSpoilageLoss)} />
 
                   </div>
 
@@ -1023,40 +980,6 @@ function Reports() {
         </p>
 
       </section>
-
-      {/* Financial report notice */}
-      <div className="rounded-xl border border-beige/70 bg-cream/50 p-4 text-xs text-coffee/60 dark:border-coffee dark:bg-coffee/20 dark:text-cream/60">
-
-        <div className="flex items-start gap-3">
-
-          <FileText
-            size={18}
-            className="mt-0.5 shrink-0 text-caramel"
-          />
-
-          <div>
-            <p className="font-semibold">
-              Financial Report Information
-            </p>
-
-            <p className="mt-2 leading-relaxed">
-              Revenue is calculated from completed and
-              paid POS orders retrieved from Supabase.
-              Reporting dates are based on order creation
-              time in the Philippine timezone.
-            </p>
-
-            <p className="mt-2 leading-relaxed">
-              Expenses, net profit, and profit margin
-              remain unavailable until verified expense
-              records are integrated. Missing expenses
-              are not treated as zero. Inventory values use current ingredient prices, not historical purchase costs. Zero estimates mean no matching movements were retrieved. Usage may include unpaid orders and is not verified cost of sales. Transfers are excluded from purchase estimates.
-            </p>
-          </div>
-
-        </div>
-
-      </div>
 
       {/* Footer */}
       <footer className="pb-3 text-center text-xs text-stone-400">

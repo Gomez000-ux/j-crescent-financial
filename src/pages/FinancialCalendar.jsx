@@ -5,6 +5,7 @@ import {
   ChevronRight,
   CalendarDays,
   ShoppingCart,
+  Package,
   TrendingUp,
   Clock,
   ReceiptText,
@@ -343,12 +344,12 @@ function FinancialCalendar() {
       description: "Completed and paid orders",
     },
     {
-      title: "Estimated Incoming Stock",
+      title: "Estimated Inventory Purchases",
       value: displayCurrency(monthlySummary.estimatedInventoryPurchases),
       icon: ShoppingCart,
       background: "bg-rose-50 dark:bg-rose-500/10",
       color: "text-rose-600 dark:text-rose-400",
-      description: "Recorded stock-in at current unit costs",
+      description: "Restocking at current ingredient prices",
     },
     {
       title: "Paid Orders",
@@ -363,15 +364,15 @@ function FinancialCalendar() {
       description: "Recorded sales activities",
     },
     {
-      title: "Estimated Usage",
+      title: "Estimated Inventory Usage",
       value: displayCurrency(monthlySummary.estimatedIngredientUsage),
-      icon: ShoppingCart,
+      icon: Package,
       background: "bg-amber-50 dark:bg-amber-500/10",
       color: "text-amber-600 dark:text-amber-400",
       description: "Recorded ingredient consumption",
     },
     {
-      title: "Estimated Spoilage",
+      title: "Estimated Spoilage Losses",
       value: displayCurrency(monthlySummary.estimatedSpoilageLoss),
       icon: AlertCircle,
       background: "bg-rose-50 dark:bg-rose-500/10",
@@ -400,7 +401,7 @@ function FinancialCalendar() {
           </h1>
 
           <p className="mt-2 text-sm text-stone-500 dark:text-stone-400">
-            View sales and financial activities by date.
+            Monitor daily sales and inventory costs.
           </p>
         </div>
 
@@ -467,7 +468,7 @@ function FinancialCalendar() {
         </p>
       )}
       <p className="text-xs text-stone-500 dark:text-stone-400">
-        Inventory values are estimates using current unit costs, not actual purchase expenses. Zero means no recorded value, not proof of no purchases. Sales use order creation dates; inventory uses movement dates.
+        Inventory costs use current ingredient prices. Purchases, usage and spoilage are separate estimates and must not be added together as total expenses. Zero means no matching recorded value. Sales use order creation dates; inventory uses movement dates.
       </p>
       {/* Monthly summary */}
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
@@ -666,7 +667,7 @@ function FinancialCalendar() {
                   )}
 
                   {activity?.inventory && [
-                    ["Stock in", "stockInCount", "estimatedInventoryPurchases", "bg-blue-100 text-blue-800 dark:bg-blue-500/10 dark:text-blue-300"],
+                    ["Purchases", "stockInCount", "estimatedInventoryPurchases", "bg-blue-100 text-blue-800 dark:bg-blue-500/10 dark:text-blue-300"],
                     ["Usage", "usageCount", "estimatedIngredientUsage", "bg-amber-100 text-amber-800 dark:bg-amber-500/10 dark:text-amber-300"],
                     ["Spoilage", "spoilageCount", "estimatedSpoilageLoss", "bg-rose-100 text-rose-800 dark:bg-rose-500/10 dark:text-rose-300"],
                   ].map(([label, count, value, color]) => activity.inventory[count] > 0 && (
@@ -695,12 +696,12 @@ function FinancialCalendar() {
             <span className="flex items-center gap-2 text-xs text-stone-400">
               <span className="h-2 w-2 rounded-full bg-blue-500" />
 
-              Estimated stock-in
+              Estimated inventory purchases
             </span>
 
           </div>
 
-          <div className="mt-2 flex flex-wrap gap-4 text-xs text-stone-500 dark:text-stone-400"><span>🟠 Estimated usage</span><span>🔴 Estimated spoilage</span></div>
+          <div className="mt-2 flex flex-wrap gap-4 text-xs text-stone-500 dark:text-stone-400"><span>🟠 Estimated inventory usage</span><span>🔴 Estimated spoilage losses</span></div>
           <p className="mt-3 text-xs text-stone-400">
             Select a date to view its recorded transactions.
           </p>
@@ -777,9 +778,9 @@ function FinancialCalendar() {
 
           <div className="mt-4 grid grid-cols-2 gap-3">
             {[
-              ["Estimated stock-in", dailyInventory?.estimatedInventoryPurchases],
-              ["Estimated usage", dailyInventory?.estimatedIngredientUsage],
-              ["Estimated spoilage", dailyInventory?.estimatedSpoilageLoss],
+              ["Estimated inventory purchases", dailyInventory?.estimatedInventoryPurchases],
+              ["Estimated inventory usage", dailyInventory?.estimatedIngredientUsage],
+              ["Estimated spoilage losses", dailyInventory?.estimatedSpoilageLoss],
             ].map(([label, value]) => (
               <div key={label} className="rounded-xl border border-beige/50 p-3 dark:border-white/10">
                 <p className="text-xs text-stone-500 dark:text-stone-400">{label}</p>
@@ -791,7 +792,7 @@ function FinancialCalendar() {
           {/* Daily inventory */}
           {!busy && !error && (
             <div className="mt-5">
-              <h3 className="mb-3 text-sm font-bold text-espresso dark:text-cream">Inventory Activities</h3>
+              <h3 className="mb-3 text-sm font-bold text-espresso dark:text-cream">Inventory Cost Activities</h3>
               {movements === null ? (
                 <p className="text-xs text-stone-400">Inventory records unavailable.</p>
               ) : selectedDayRecords.movements.length === 0 ? (

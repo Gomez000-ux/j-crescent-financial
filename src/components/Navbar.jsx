@@ -4,6 +4,7 @@ import {
   LayoutDashboard,
   CalendarDays,
   ReceiptText,
+  Wallet,
   ChartNoAxesCombined,
   Building2,
   Sun,
@@ -21,6 +22,7 @@ const navItems = [
   { name: "Dashboard", path: "/", icon: LayoutDashboard },
   { name: "Calendar", path: "/calendar", icon: CalendarDays },
   { name: "Transactions", path: "/transactions", icon: ReceiptText },
+  { name: "Expenses", path: "/expenses", icon: Wallet },
   { name: "Reports", path: "/reports", icon: ChartNoAxesCombined },
   { name: "Branches", path: "/branches", icon: Building2 },
 ];
@@ -47,15 +49,10 @@ function Navbar({ dark, setDark }) {
       if (error) throw error;
 
       setMobileOpen(false);
-
       navigate("/login", { replace: true });
-
     } catch (error) {
       console.error("Logout failed:", error);
-
-      setLogoutError(
-        "Unable to sign out. Please try again."
-      );
+      setLogoutError("Unable to sign out. Please try again.");
     } finally {
       setLoggingOut(false);
     }
@@ -63,9 +60,7 @@ function Navbar({ dark, setDark }) {
 
   return (
     <header className="sticky top-0 z-50 border-b border-beige bg-ivory/95 backdrop-blur-md dark:border-white/10 dark:bg-espresso/95">
-
       <div className="mx-auto max-w-[1600px] px-5 lg:px-10">
-
         <div className="flex h-20 items-center justify-between gap-4">
 
           {/* Branding */}
@@ -91,9 +86,8 @@ function Navbar({ dark, setDark }) {
             </div>
           </NavLink>
 
-          {/* Desktop Navigation */}
+          {/* Desktop navigation */}
           <nav className="hidden items-center gap-1 xl:flex">
-
             {navItems.map((item) => {
               const Icon = item.icon;
 
@@ -115,27 +109,22 @@ function Navbar({ dark, setDark }) {
                 </NavLink>
               );
             })}
-
           </nav>
 
           {/* Actions */}
           <div className="flex items-center gap-2">
 
-            {/* Theme Toggle */}
+            {/* Theme toggle */}
             <button
               type="button"
               onClick={() => setDark(!dark)}
               aria-label="Toggle theme"
               className="flex h-10 w-10 items-center justify-center rounded-xl border border-beige text-coffee transition hover:bg-beige/50 dark:border-white/10 dark:text-cream dark:hover:bg-white/10"
             >
-              {dark ? (
-                <Sun size={19} />
-              ) : (
-                <Moon size={19} />
-              )}
+              {dark ? <Sun size={19} /> : <Moon size={19} />}
             </button>
 
-            {/* Desktop Logout */}
+            {/* Desktop logout */}
             <button
               type="button"
               onClick={handleLogout}
@@ -155,7 +144,7 @@ function Navbar({ dark, setDark }) {
               {loggingOut ? "Signing out..." : "Logout"}
             </button>
 
-            {/* Mobile Menu Toggle */}
+            {/* Mobile menu toggle */}
             <button
               type="button"
               onClick={() => setMobileOpen(!mobileOpen)}
@@ -163,17 +152,12 @@ function Navbar({ dark, setDark }) {
               aria-expanded={mobileOpen}
               className="flex h-10 w-10 items-center justify-center rounded-xl border border-beige text-coffee xl:hidden dark:border-white/10 dark:text-cream"
             >
-              {mobileOpen ? (
-                <X size={20} />
-              ) : (
-                <Menu size={20} />
-              )}
+              {mobileOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
-
           </div>
         </div>
 
-        {/* Logout Error */}
+        {/* Logout error */}
         {logoutError && (
           <div
             role="alert"
@@ -183,10 +167,9 @@ function Navbar({ dark, setDark }) {
           </div>
         )}
 
-        {/* Mobile Navigation */}
+        {/* Mobile navigation */}
         {mobileOpen && (
           <nav className="grid gap-1 border-t border-beige py-3 xl:hidden dark:border-white/10">
-
             {navItems.map((item) => {
               const Icon = item.icon;
 
@@ -210,9 +193,8 @@ function Navbar({ dark, setDark }) {
               );
             })}
 
-            {/* Mobile Logout */}
+            {/* Mobile logout */}
             <div className="mt-2 border-t border-beige pt-3 dark:border-white/10">
-
               <button
                 type="button"
                 onClick={handleLogout}
@@ -230,12 +212,9 @@ function Navbar({ dark, setDark }) {
 
                 {loggingOut ? "Signing out..." : "Logout"}
               </button>
-
             </div>
-
           </nav>
         )}
-
       </div>
     </header>
   );

@@ -63,7 +63,7 @@ function Branches() {
   const requestKey = `${selectedMonth}-${refreshKey}`;
   const isLoading =
     loading || loadedKey !== requestKey;
-  // Load actual branches and monthly paid orders.
+  // Load branch records
   useEffect(() => {
     let active = true;
     async function loadBranchData() {
@@ -118,7 +118,7 @@ function Branches() {
       active = false;
     };
   }, [selectedMonth, refreshKey, requestKey]);
-  // Calculate financial performance per branch.
+  // Calculate branch performance
   const branchPerformance = useMemo(() => {
     return branches.map((branch) => {
       const branchOrders = orders
@@ -144,7 +144,7 @@ function Branches() {
       };
     });
   }, [branches, orders, movements]);
-  // Filter visible branch cards.
+  // Filter branches
   const visibleBranches = useMemo(() => {
     return selectedBranch === "all"
       ? branchPerformance
@@ -153,7 +153,7 @@ function Branches() {
             branch.id === selectedBranch
         );
   }, [branchPerformance, selectedBranch]);
-  // Calculate combined revenue of active branches.
+  // Calculate combined revenue
   const combinedRevenue = useMemo(() => {
     return branchPerformance.reduce(
       (sum, branch) =>
@@ -161,7 +161,7 @@ function Branches() {
       0
     );
   }, [branchPerformance]);
-  // Summary of selected branches.
+  // Calculate selected totals
   const totals = useMemo(() => {
     return visibleBranches.reduce(
       (result, branch) => ({
@@ -363,29 +363,31 @@ function Branches() {
           description="Completed and paid orders"
         />
         <SummaryCard
-          title="Total Expenses"
-          amount="N/A"
+          title="Estimated Inventory Purchases"
+          amount={displayCurrency(inventoryTotals.estimatedInventoryPurchases)}
           icon={<TrendingDown size={21} />}
           color="red"
-          description="Expense records unavailable"
+          description="Recorded stock-in at current ingredient prices"
         />
         <SummaryCard
-          title="Combined Net Profit"
+          title="Estimated Gross Profit"
           amount="N/A"
           icon={<Wallet size={21} />}
           color="caramel"
-          description="Requires verified expenses"
+          description="Requires verified cost of sales"
         />
         <SummaryCard
-          title="Paid Orders"
-          amount={displayCount(totals.transactions)}
-          icon={<Activity size={21} />}
+          title="Estimated Inventory Usage"
+          amount={displayCurrency(inventoryTotals.estimatedIngredientUsage)}
+          icon={<Package size={21} />}
           color="blue"
-          description="Recorded paid transactions"
+          description="Recorded usage at current ingredient prices"
         />
       </div>
       {/* Additional sales summary */}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-4">
+        <SummaryCard title="Paid Orders" amount={displayCount(totals.transactions)} icon={<Activity size={21} />} color="blue" description="Recorded paid transactions" />
+        <SummaryCard title="Estimated Spoilage Losses" amount={displayCurrency(inventoryTotals.estimatedSpoilageLoss)} icon={<Package size={21} />} color="red" description="Current ingredient prices" />
         <SummaryCard
           title="Average Order Value"
           amount={displayCurrency(averageOrderValue)}
@@ -401,16 +403,7 @@ function Branches() {
           description="Discounts applied to paid orders"
         />
       </div>
-      <div className="grid gap-4 sm:grid-cols-3">
-        {[
-          ["Estimated Incoming Stock", "estimatedInventoryPurchases", "blue"],
-          ["Estimated Ingredient Usage", "estimatedIngredientUsage", "caramel"],
-          ["Estimated Spoilage", "estimatedSpoilageLoss", "red"],
-        ].map(([title, key, color]) => (
-          <SummaryCard key={key} title={title} amount={displayCurrency(inventoryTotals[key])}
-            icon={<Package size={21} />} color={color} description="Current ingredient prices" />
-        ))}
-      </div>
+
       {/* Branch overview */}
       <section className="space-y-5">
         <div>
@@ -551,24 +544,16 @@ function Branches() {
                       />
                       <div className="border-t border-beige/60 pt-4 dark:border-coffee">
                         <MetricRow
-                          label="Estimated Incoming Stock"
+                          label="Estimated Inventory Purchases"
                           amount={displayCurrency(branch.estimatedInventoryPurchases)}
                         />
-                        <MetricRow label="Estimated Ingredient Usage" amount={displayCurrency(branch.estimatedIngredientUsage)} />
-                        <MetricRow label="Estimated Spoilage" amount={displayCurrency(branch.estimatedSpoilageLoss)} />
-                        <MetricRow
-                          label="Actual Expenses"
-                          amount="N/A"
-                        />
+                        <MetricRow label="Estimated Inventory Usage" amount={displayCurrency(branch.estimatedIngredientUsage)} />
+                        <MetricRow label="Estimated Spoilage Losses" amount={displayCurrency(branch.estimatedSpoilageLoss)} />
                       </div>
                       <MetricRow
-                        label="Net Profit"
+                        label="Estimated Gross Profit"
                         amount="N/A"
                         strong
-                      />
-                      <MetricRow
-                        label="Profit Margin"
-                        amount="N/A"
                       />
                     </div>
                   </div>
@@ -670,6 +655,7 @@ function Branches() {
           </div>
         )}
       </section>
+      <p className="text-xs text-coffee/60 dark:text-cream/60">Inventory values use current ingredient prices, not historical purchase payments. Purchases, usage and spoilage are separate and should not be added together. Zero means no matching recorded value. Usage may include unpaid orders; gross profit requires verified cost of sales.</p>
       {/* Footer */}
       <footer className="pb-3 text-center text-xs text-stone-400">
         J. Crescent Cafe & Eatery · Financial Monitoring System

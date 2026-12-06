@@ -244,7 +244,7 @@ function Dashboard() {
     .slice(0, 5);
 
   const movementLabels = {
-    stock_in: "Incoming stock",
+    stock_in: "Inventory purchase",
     usage: "Ingredient usage",
     spoilage: "Spoilage",
   };
@@ -266,28 +266,28 @@ function Dashboard() {
       background: "bg-emerald-50 dark:bg-emerald-500/10",
     },
     {
-      title: "Total Expenses",
-      value: summary.totalExpenses,
-      description: "Expense records unavailable",
+      title: "Estimated Inventory Purchases",
+      value: summary.estimatedInventoryPurchases,
+      description: "Recorded restocks at current unit costs",
       icon: TrendingDown,
       color: "text-rose-600 dark:text-rose-400",
       background: "bg-rose-50 dark:bg-rose-500/10",
     },
     {
-      title: "Gross Profit",
-      value: summary.grossProfit,
-      description: "Awaiting complete product costs",
-      icon: ChartNoAxesCombined,
-      color: "text-blue-600 dark:text-blue-400",
-      background: "bg-blue-50 dark:bg-blue-500/10",
-    },
-    {
-      title: "Net Profit",
-      value: summary.netProfit,
-      description: "Awaiting complete expense records",
+      title: "Estimated Inventory Usage",
+      value: summary.estimatedIngredientUsage,
+      description: "Recorded ingredient and packaging consumption",
       icon: Wallet,
       color: "text-caramel dark:text-beige",
       background: "bg-beige/40 dark:bg-white/5",
+    },
+    {
+      title: "Estimated Gross Profit",
+      value: summary.grossProfit,
+      description: "Awaiting complete costs for paid orders",
+      icon: ChartNoAxesCombined,
+      color: "text-blue-600 dark:text-blue-400",
+      background: "bg-blue-50 dark:bg-blue-500/10",
     },
   ];
 
@@ -308,16 +308,6 @@ function Dashboard() {
       icon: TrendingDown,
     },
     {
-      label: "Estimated Incoming Stock Value",
-      value: displayCurrency(summary.estimatedInventoryPurchases),
-      icon: Package,
-    },
-    {
-      label: "Estimated Ingredient Usage",
-      value: displayCurrency(summary.estimatedIngredientUsage),
-      icon: Package,
-    },
-    {
       label: "Estimated Spoilage Loss",
       value: displayCurrency(summary.estimatedSpoilageLoss),
       icon: TrendingDown,
@@ -326,11 +316,6 @@ function Dashboard() {
       label: "Recorded Stock-In Entries",
       value: loading || error ? "—" : summary.stockInCount ?? "N/A",
       icon: ReceiptText,
-    },
-    {
-      label: "Actual Branch Expenses",
-      value: displayCurrency(summary.totalExpenses),
-      icon: Building2,
     },
   ];
 
@@ -660,7 +645,7 @@ function Dashboard() {
               Inventory values use current ingredient prices, not historical purchase prices.
               Zero means no matching movements were retrieved, not zero actual expenses.
               Usage may include unpaid orders. Transfers are not purchases.
-              Actual expenses and profits remain unavailable.
+              Gross profit requires complete costs matched to paid orders. Operating expenses are outside this monitoring scope.
             </p>
           </div>
         </div>
@@ -734,7 +719,7 @@ function Dashboard() {
                   </p>
                 </div>
                 {[
-                  ["Estimated Incoming Stock", branch.estimatedInventoryPurchases],
+                  ["Estimated Inventory Purchases", branch.estimatedInventoryPurchases],
                   ["Estimated Usage", branch.estimatedIngredientUsage],
                   ["Estimated Spoilage", branch.estimatedSpoilageLoss],
                 ].map(([label, value]) => (
